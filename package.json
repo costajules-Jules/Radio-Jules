@@ -1,0 +1,5 @@
+{
+  "name": "internet-radio-by-dj-jules",
+  "private": true,
+  "engines": { "node": ">=18" }
+}
