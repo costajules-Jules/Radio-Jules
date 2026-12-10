@@ -55,6 +55,12 @@ button{cursor:pointer}
 <style>
 header{background:linear-gradient(var(--head1),var(--head2));border-bottom:1px solid var(--line);padding:20px 0 22px}
 .brand{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.brand h1 .ttl,.brand h1 .by{cursor:text;outline:none;border-radius:4px}
+.brand h1 .ttl{font-size:inherit;color:inherit;letter-spacing:inherit}
+.brand h1 [contenteditable=true]{background:rgba(127,127,127,.18);box-shadow:0 0 0 2px var(--amber)}
+[data-skin=ascii][data-ttl=custom] .asciibanner{display:none!important}
+[data-skin=ascii][data-ttl=custom] .brand h1{display:block!important;font:700 30px/1.1 "Courier New",Consolas,monospace;color:#fff;margin:0}
+[data-skin=ascii][data-ttl=custom] .brand h1::before{content:"*** "}[data-skin=ascii][data-ttl=custom] .brand h1::after{content:" ***"}
 .brand h1 .by{font-size:.62em;letter-spacing:1px;color:var(--amber);white-space:nowrap}
 .tools{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tbtn{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px}
@@ -283,9 +289,11 @@ a.tbtn{text-decoration:none;color:inherit}
  | | |  \| |  | |  |  _|  | |_) ||  \| ||  _|    | |     | |_) |  / _ \  | | | | | | | | | |
  | | | |\  |  | |  | |___ |  _ &lt; | |\  || |___   | |     |  _ &lt;  / ___ \ | |_| | | | | |_| |
 |___||_| \_|  |_|  |_____||_| \_\|_| \_||_____|  |_|     |_| \_\/_/   \_\|____/ |___| \___/
-                                                                          -- by DJ JULES! --</pre><h1>INTERNET RADIO <span class="by">by DJ JULES!</span></h1><span>Live stations by genre, from the Radio Browser directory</span>
+                                                                          -- by DJ JULES! --</pre><h1 title="Double-click to rename"><span id="ttl" class="ttl">INTERNET RADIO</span> <span class="by" id="ttlBy">by DJ JULES!</span></h1><span>Live stations by genre, from the Radio Browser directory</span>
    <div class="tools"><label class="skin">Skin <select id="skin"><option value="studio">Broadcast Blue</option><option value="neon">Neon Club</option><option value="lcd">Green LCD</option><option value="ham">Ham Receiver</option><option value="day">Daylight</option><option value="ascii">ASCII Text</option></select></label>
    <a class="tbtn" id="dlBtn" href="web-radio.html" download="web-radio.html" hidden title="Download the full PC version with every station">Download PC version</a>
+   <button class="tbtn" id="trivBtn" title="Facts about the song that is playing">Trivia</button>
+   <button class="tbtn" id="sonosBtn" hidden title="Play stations on your Sonos speakers">Sonos</button>
    <button class="tbtn" id="expBtn" title="Save all settings to a file">Export Settings</button>
    <button class="tbtn" id="impBtn" title="Load settings from a file">Import Settings</button><input type="file" id="impFile" accept=".json,application/json" hidden>
    <button class="tbtn" id="fsBtn" title="Fullscreen (Z)"><svg viewBox="0 0 24 24"><path d="M3 3h7v2H5v5H3zM14 3h7v7h-2V5h-5zM3 14h2v5h5v2H3zM19 14h2v7h-7v-2h5z"/></svg><span id="fsTxt">Fullscreen</span></button>
@@ -370,6 +378,93 @@ a.tbtn{text-decoration:none;color:inherit}
 .check input{accent-color:var(--amber);width:18px;height:18px}
 .go{min-height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);font-weight:600}
 </style>
+<style>
+.sonos{padding-top:16px}
+.sbox{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px 16px}
+.shead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.shead h3{margin:0;font:700 22px var(--font),"Barlow Condensed",sans-serif}
+.smode{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--dim)}
+.smode button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);font-weight:600}
+.smode button.on{background:var(--amber);color:var(--onacc);border-color:var(--amber)}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.room{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.room.sel{border-color:var(--amber)}
+.room input[type=checkbox]{width:20px;height:20px;accent-color:var(--amber)}
+.room .rn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room .rv{font-size:13px;color:var(--dim);min-width:3ch;text-align:right}
+.room .rs{grid-column:2/4;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room .rs b{color:var(--amber);font-weight:600}
+.room input[type=range]{grid-column:1/4;width:100%;accent-color:var(--amber);margin-top:4px}
+.sact{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
+.smsg{font-size:14px;color:var(--dim);flex:1 1 260px}
+.smsg.err{color:var(--red)}
+</style>
+<section class="wrap sonos" id="sonosPanel" hidden>
+ <div class="sbox">
+  <div class="shead"><h3>Sonos rooms</h3>
+   <div class="smode">Play on:<button id="outPC" class="on">This PC</button><button id="outSonos">Sonos rooms</button></div></div>
+  <div class="rooms" id="rooms"></div>
+  <div class="sact">
+   <button class="go" id="sSend">Send current station</button>
+   <button class="go" id="sStop">Stop Sonos</button>
+   <button class="go" id="sRefresh">Refresh rooms</button>
+   <label class="check"><input type="checkbox" id="sAlso"> Also play on this PC</label>
+   <span class="smsg" id="smsg"></span>
+  </div>
+ </div>
+</section>
+<style>
+.trivia{padding-top:16px}
+.tbox{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px 18px 16px}
+.thead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.thead h3{margin:0;font:700 22px var(--font),"Barlow Condensed",sans-serif}
+.thead h3 span{font-weight:400;color:var(--dim);font-size:.8em}
+.topts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--dim)}
+.topts button,.topts select{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);font-weight:600;color:var(--ink)}
+.topts button.on{background:var(--amber);color:var(--onacc);border-color:var(--amber)}
+.tone{min-height:170px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+.tone .tnav{width:48px;height:48px;border-radius:50%;border:1px solid var(--btnline);background:var(--btn);font-size:22px;font-weight:700}
+.tlab{font-size:14px;letter-spacing:1px;color:var(--amber);font-weight:600;margin-bottom:6px}
+.tfact{font-size:clamp(22px,2.5vw,34px);line-height:1.3;color:var(--ink);max-height:min(42vh,330px);overflow-y:auto;padding-right:12px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--amber) transparent}
+.tfact::-webkit-scrollbar,.tall div::-webkit-scrollbar{width:8px}.tfact::-webkit-scrollbar-thumb,.tall div::-webkit-scrollbar-thumb{background:var(--amber);border-radius:4px}
+.tmore{font-size:13px;color:var(--amber);margin-top:6px;visibility:hidden}.tmore.on{visibility:visible}
+.tfact.fade{animation:tin .5s ease}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tcount{font-size:13px;color:var(--dim);margin-top:8px}
+.tbar{height:3px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.tbar i{display:block;height:100%;width:0;background:var(--amber)}
+.tall{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;align-items:start}
+.tall div{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:clamp(17px,1.5vw,21px);line-height:1.35;max-height:300px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--amber) transparent}
+.tall b{display:block;font-size:13px;letter-spacing:1px;color:var(--amber);font-weight:600;margin-bottom:3px}
+.tsrc{font-size:12px;color:var(--dim);margin-top:12px}
+.tsrc a{color:var(--dim)}
+.tmsg{font-size:18px;color:var(--dim);padding:20px 0}
+.ribbon{position:fixed;left:0;right:0;bottom:0;z-index:40;overflow:hidden;white-space:nowrap;background:var(--panel2);border-top:2px solid var(--amber);box-shadow:0 -6px 20px rgba(0,0,0,.35);padding:12px 0;cursor:default}
+.rtrack{display:inline-block;will-change:transform}
+.rcopy{display:inline-block;min-width:100vw;padding-right:80px;font-size:clamp(20px,2vw,28px);line-height:1.2;color:var(--ink)}
+.rcopy b{color:var(--amber);font-weight:700;letter-spacing:1px;margin-right:10px;font-size:.78em}
+.rcopy i{font-style:normal;color:var(--amber);margin:0 26px;opacity:.7}
+[data-skin=ham] .ribbon{background:#050303;border-top:3px solid #6a7175;font-family:"Share Tech Mono",monospace}
+[data-skin=ham] .rcopy{color:var(--meta)}
+[data-skin=lcd] .ribbon{background:#061004;font-family:VT323,monospace}
+[data-skin=lcd] .rcopy{color:#9dff6a;text-shadow:0 0 8px rgba(150,255,100,.5);font-size:clamp(24px,2.4vw,32px)}
+[data-skin=neon] .rcopy{text-shadow:0 0 10px rgba(255,60,180,.6)}
+[data-skin=ascii] .ribbon{background:#000;border-top:0}
+[data-skin=ascii] .ribbon::before{content:"";position:absolute;left:0;right:0;top:0;border-top:1px dashed #555}
+@media(max-width:600px){.tone{grid-template-columns:minmax(0,1fr)}.tone .tnav{display:none}}
+</style>
+<section class="wrap trivia" id="trivPanel" hidden>
+ <div class="tbox">
+  <div class="thead"><h3>Trivia <span id="trivFor"></span></h3>
+   <div class="topts">
+    <button id="tmOne" class="on">One at a time</button><button id="tmAll">All at once</button><button id="tmMq">Marquee</button>
+    <select id="tSpeed" aria-label="Seconds per fact"><option value="6">6 s</option><option value="10" selected>10 s</option><option value="15">15 s</option><option value="25">25 s</option></select>
+    <select id="tMqSpeed" aria-label="Marquee speed" hidden><option value="45">Slow</option><option value="80">Medium</option><option value="130">Fast</option></select>
+   </div></div>
+  <div id="trivBody"><div class="tmsg">Trivia appears here when a station sends the artist and song title.</div></div>
+  <div class="tsrc">Facts from <a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a> and <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> (text CC BY-SA). Matches are automatic and can occasionally be wrong.</div>
+ </div>
+</section>
 <section class="wrap">
  <div class="genres">
   <div class="ghead"><p class="label">Genre</p><button class="ebtn" id="editBtn">Edit genres</button></div>
@@ -431,11 +526,22 @@ footer a{color:var(--amber)}
  <div class="listhead"><h2 id="listTitle">Stations</h2><span id="listCount"></span></div>
  <div class="grid" id="grid"></div>
  <div class="msg" id="msg">Loading...</div>
+<style>
+.helper{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;font-size:14px;color:var(--dim)}
+.helper input{flex:1 1 280px;min-height:40px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px;color:var(--ink)}
+.helper b{color:var(--ink);font-weight:600}
+</style>
+ <div class="helper" id="helperBox" hidden>
+  <span><b>Song-title helper</b>: most stations only reveal song titles to a server, so this page asks the Internet Radio site below for them. Clear the box and Save to switch it off.</span>
+  <input type="url" id="helperUrl" placeholder="https://radio-jules.vercel.app" spellcheck="false">
+  <button class="go" id="helperSave">Save</button><span id="helperMsg"></span>
+ </div>
  <footer><span id="httpsNote" hidden>Web version: only secure (https) streams can play here, so some stations are not listed. Want every station? Download the PC version: <a href="web-radio.html" download="web-radio.html">web-radio.html</a> and, optionally, the launcher <a href="Web%20Radio.bat" download="Web Radio.bat">Web Radio.bat</a> (keep both in the same folder; the launcher opens the radio in its own window). Use Export / Import Settings to bring your setup along.<br></span>Station data: <a href="https://www.radio-browser.info" target="_blank" rel="noopener">radio-browser.info</a> (free, community-run). Keys: Space play/stop, N next, P previous, F favourite, Z fullscreen.</footer>
 </main>
 
-<div class="off" id="offScreen" hidden><div><h2>RADIO OFF</h2><p>Playback stopped. You can close this tab or window now.</p><button class="go done" id="powerOn">Turn radio back on</button></div></div>
+<div class="off" id="offScreen" hidden><div><h2>RADIO OFF</h2><p>Everything is stopped, including the Sonos bridge if it was running. You can close this window now.</p><button class="go done" id="powerOn">Turn radio back on</button></div></div>
 <div class="cpop" id="cpop" hidden role="dialog" aria-label="Display colour"><h3>DISPLAY COLOUR</h3><div class="pre" id="cpre"></div><label class="cust">Custom colour<input type="color" id="ccol" value="#ff5a36"></label><label class="cust">DYMO tape labels<input type="checkbox" id="dymoChk"></label></div>
+<div class="ribbon" id="ribbon" hidden aria-live="off"><div class="rtrack" id="rtrack"></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <audio id="audio" preload="none"></audio>
 <audio id="audioC" preload="none" crossorigin="anonymous"></audio>
@@ -555,7 +661,10 @@ function render(title){
 }
 
 /* ---------- Now playing (track / artist) ---------- */
-let serverMeta=/^https?:$/.test(location.protocol);
+const HELPER_DEF="https://radio-jules.vercel.app";
+let metaHelper=String(store.get("wr_meta_helper",HELPER_DEF)||"").trim().replace(/\/+$/,"");
+const metaBase=()=>/^https?:$/.test(location.protocol)?"":(metaHelper||null);
+let serverMeta=metaBase()!==null;
 let metaStarted=false,metaTok=0,metaTimer=null,metaES=null,metaMethod=null,lastTrack="";
 function tfetch(u,ms,opt){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||6000);return fetch(u,Object.assign({signal:c.signal,cache:"no-store"},opt||{})).finally(()=>clearTimeout(t))}
 async function jget(u){const r=await tfetch(u);if(!r.ok)throw 0;return r.json()}
@@ -577,8 +686,8 @@ const M={
  },
  shoutcast:async u=>{const j=await jget(u.origin+"/stats?sid=1&json=1");const t=splitTrack(j.songtitle);if(!t)throw 0;return t},
  server:async u=>{
-  if(!serverMeta)throw 0;
-  const r=await tfetch("/api/meta?url="+encodeURIComponent(u.href),9000);
+  if(!serverMeta||metaBase()===null)throw 0;
+  const r=await tfetch(metaBase()+"/api/meta?url="+encodeURIComponent(u.href),9000);
   if(r.status===404){serverMeta=false;throw 0}
   if(!r.ok)throw 0;const j=await r.json();
   if(!j||(!j.title&&!j.artist))throw 0;return {artist:String(j.artist||""),title:String(j.title||"")};
@@ -616,14 +725,14 @@ function zeno(u,tok){
 }
 function showTrack(t){
  const box=$("npTrackBox"),el=$("npTrack");box.hidden=false;
- if(!t||(!t.title&&!t.artist)){el.innerHTML='<span class="na">Track info not sent by this station</span>';document.title="Internet Radio";return}
+ if(!t||(!t.title&&!t.artist)){el.innerHTML='<span class="na">Track info not sent by this station</span>';document.title=appTitle();if(!TV.pending)triviaReset("This station does not send song titles, so there is no trivia for it.");return}
  const txt=(t.artist?t.artist+" - ":"")+t.title;
  el.innerHTML=(t.artist?"<b>"+esc(t.artist)+"</b> - ":"")+esc(t.title);el.title=txt;
- document.title=txt+" | "+(curSt?curSt.name:"Internet Radio");
- if(txt!==lastTrack){lastTrack=txt;if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.title||txt,artist:t.artist||"",album:curSt?curSt.name:""})}catch(e){}}}
+ document.title=txt+" | "+(curSt?curSt.name:appTitle());
+ if(txt!==lastTrack){lastTrack=txt;triviaTrack(t);if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.title||txt,artist:t.artist||"",album:curSt?curSt.name:""})}catch(e){}}}
 }
 function clearTrack(t){const el=$("npTrack");el.innerHTML='<span class="na">'+(t||"--")+'</span>';el.title=""}
-function stopMeta(){metaTok++;clearTimeout(metaTimer);if(metaES){metaES.close();metaES=null}metaMethod=null;lastTrack="";document.title="Internet Radio"}
+function stopMeta(){metaTok++;clearTimeout(metaTimer);if(metaES){metaES.close();metaES=null}metaMethod=null;lastTrack="";document.title=appTitle()}
 async function pollMeta(tok,u){
  const order=metaMethod?[metaMethod]:serverMeta?["radioco","lautfm","server","icecast","shoutcast","icy"]:["radioco","lautfm","icecast","shoutcast","icy"];
  let got=null,used=null;
@@ -694,8 +803,12 @@ function initAnalyser(){
 }
 async function play(i){
  if(i<0||i>=list.length)return;
- cur=i;curSt=list[i];stopMeta();metaStarted=false;clearTrack("Tuning in...");showNow(curSt);
+ cur=i;curSt=list[i];stopMeta();metaStarted=false;clearTrack("Tuning in...");showNow(curSt);triviaReset("Finding trivia for next track...");
  clearTimeout(stallTimer);
+ if(SN.out==="sonos"){
+  sonosSend(curSt);
+  if(!SN.also){playTok++;for(const a of [audioP,audioC]){a.pause();a.removeAttribute("src")}playing=false;return}
+ }
  setStatus("Connecting...","wait");
  const my=++playTok;
  for(const a of [audioP,audioC]){a.pause();a.removeAttribute("src")}
@@ -724,7 +837,8 @@ function fail(why){
 
 function stop(){playTok++;stopMeta();metaStarted=false;clearTrack();playing=false;clearTimeout(stallTimer);audio.pause();audio.removeAttribute("src");audio.load();setStatus("Stopped","")}
 function toggle(){
- if(playing){stop();return}
+ if(SN.out==="sonos"&&!playing){if(SN.on||SN.pending){sonosStop();return}if(curSt){sonosSend(curSt);return}}
+ if(playing){stop();if(SN.out==="sonos"&&SN.on)sonosStop();return}
  if(curSt){const i=list.findIndex(s=>s.id===curSt.id);if(i>=0)play(i);else{list.unshift(curSt);render($("listTitle").textContent);play(0)}}
  else if(list.length)play(0);
 }
@@ -795,7 +909,7 @@ $("search").addEventListener("keydown",e=>{if(e.key==="Enter")load("search")});
 function reload(){if($("search").value.trim())load("search");else load(genre==="__favs"?"favs":"genre")}
 
 document.addEventListener("keydown",e=>{
- if(e.target.matches("input,select,textarea"))return;
+ if(e.target.matches("input,select,textarea")||e.target.isContentEditable)return;
  if(e.code==="Space"){e.preventDefault();toggle()}
  else if(e.key==="n"||e.key==="N")step(1);
  else if(e.key==="p"||e.key==="P")step(-1);
@@ -881,7 +995,9 @@ function lcdUpdate(m,db,dt,now){
  const p=m.pk>DBMIN?Math.max(0,Math.min(N-1,Math.round((m.pk-DBMIN)/(DBMAX-DBMIN)*N)-1)):-1;
  if(n!==m.shown||p!==m.pkShown){m.segs.forEach((s,i)=>{s.classList.toggle("on",i<n);s.classList.toggle("pk",i===p&&i>=n)});m.shown=n;m.pkShown=p}
 }
+let meterOn=true;
 function meterLoop(now){
+ if(!meterOn)return;
  const dt=Math.min(.1,(now-lastT)/1000);lastT=now;
  const skin=document.documentElement.dataset.skin;
  const live=playing&&!audio.paused&&audio.readyState>2;
@@ -1025,22 +1141,409 @@ function toggleFS(){
 function fsLabel(){$("fsTxt").textContent=fsOn()?"Exit fullscreen":"Fullscreen"}
 document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
 $("fsBtn").onclick=toggleFS;
-$("quitBtn").onclick=()=>{
+let quitting=false;
+$("quitBtn").onclick=async()=>{
+ if(quitting)return;quitting=true;
  stop();
  if(fsOn())toggleFS();
+ // Sonos: stop the rooms this radio started, then shut the bridge down
+ if(SN.ok){
+  SN.ok=false;clearInterval(SN.timer);
+  try{if(SN.on||SN.pending)await sapi("stop",{uuid:SN.coord||selOrdered()[0]},4000)}catch(e){}
+  try{await sapi("shutdown",{},3000)}catch(e){}
+  SN.on=false;$("sonosBtn").hidden=true;$("sonosPanel").hidden=true;
+ }
+ // stop everything else the page runs
+ meterOn=false;stopMeta();clearTimeout(stallTimer);clearInterval(TV.timer);TV.timer=null;TV.tok++;MQ.run=false;$("ribbon").hidden=true;
+ try{if(actx)actx.suspend()}catch(e){}
  try{window.close()}catch(e){}
  setTimeout(()=>{$("offScreen").hidden=false},150);
 };
-$("powerOn").onclick=()=>{$("offScreen").hidden=true};
+$("powerOn").onclick=()=>location.reload();
+/* ---------- Sonos (via the local Sonos bridge) ---------- */
+const SONOS_PORT=8088;
+const sonosBase=(/^https?:$/.test(location.protocol)&&location.port===String(SONOS_PORT))?"":"http://localhost:"+SONOS_PORT;
+const SN={ok:false,speakers:[],sel:store.get("wr_sonos_sel",[]),out:"pc",on:false,coord:null,also:store.get("wr_sonos_also",false),timer:null,sendTok:0};
+async function sapi(pth,body,ms){
+ const r=await fetch(sonosBase+"/api/sonos/"+pth,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(ms||(body?30000:20000))});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("Bridge error "+r.status));return j;
+}
+function smsg(t,err){const m=$("smsg");m.textContent=t||"";m.classList.toggle("err",!!err)}
+const roomNames=uuids=>uuids.map(u=>(SN.speakers.find(s=>s.uuid===u)||{}).name).filter(Boolean).join(", ");
+function selOrdered(){
+ const sel=SN.speakers.filter(s=>SN.sel.includes(s.uuid)).map(s=>s.uuid);
+ if(SN.coord&&sel.includes(SN.coord))sel.splice(sel.indexOf(SN.coord),1),sel.unshift(SN.coord);
+ return sel;
+}
+function stateText(s){
+ const st={PLAYING:"Playing",TRANSITIONING:"Starting",PAUSED_PLAYBACK:"Paused",STOPPED:"Stopped"}[s.state]||"Idle";
+ return s.isCoord?st:st+" with "+s.coordName;
+}
+function renderRooms(){
+ const box=$("rooms");
+ if(document.activeElement&&box.contains(document.activeElement)&&document.activeElement.type==="range")return;
+ if(!SN.speakers.length){box.innerHTML='<div class="smsg">No Sonos speakers found. Make sure UPnP is switched on in the Sonos app (Account > Privacy and Security), then press Refresh rooms.</div>';return}
+ box.innerHTML=SN.speakers.map(s=>{const on=SN.sel.includes(s.uuid);return '<div class="room'+(on?' sel':'')+'" data-u="'+esc(s.uuid)+'">'+
+  '<input type="checkbox" data-u="'+esc(s.uuid)+'"'+(on?' checked':'')+' aria-label="Use '+esc(s.name)+'">'+
+  '<span class="rn">'+esc(s.name)+'</span><span class="rv">'+(s.volume==null?"--":esc(s.volume))+'</span>'+
+  '<span class="rs">'+(s.state==="PLAYING"?'<b>'+esc(stateText(s))+'</b>':esc(stateText(s)))+'</span>'+
+  '<input type="range" min="0" max="100" step="1" value="'+(s.volume==null?0:+s.volume)+'" data-u="'+esc(s.uuid)+'" aria-label="'+esc(s.name)+' volume">'+
+  '</div>'}).join("");
+}
+async function sonosRefresh(rediscover){
+ try{
+  const j=await sapi("zones"+(rediscover?"?rediscover=1":""),null,rediscover?60000:20000);
+  SN.speakers=j.speakers||[];
+  if(SN.coord){const c=SN.speakers.find(s=>s.uuid===SN.coord);const was=SN.on;SN.on=!!c&&["PLAYING","TRANSITIONING"].includes(c.state);
+   if(was&&!SN.on&&SN.out==="sonos"&&!playing)setStatus("Sonos stopped","")}
+  renderRooms();
+ }catch(e){smsg("Lost contact with the Sonos bridge: "+e.message,true)}
+}
+async function sonosSend(st){
+ if(!st)return;
+ const members=selOrdered();
+ if(!members.length){smsg("Tick at least one room first.",true);$("sonosPanel").hidden=false;return}
+ const tok=++SN.sendTok;SN.pending=true;
+ smsg("Sending "+st.name+" to "+roomNames(members)+"...");
+ if(!playing)setStatus("Sending to Sonos...","wait");
+ try{
+  const r=await sapi("play",{members,url:st.url,title:st.name});
+  if(tok!==SN.sendTok)return;
+  SN.pending=false;SN.coord=r.coordinator;SN.on=true;
+  smsg("Playing on "+roomNames(r.members)+".");
+  if(!playing){setStatus("On Sonos: "+roomNames(r.members),"live");if(!metaStarted){metaStarted=true;startMeta(st)}}
+  setTimeout(()=>sonosRefresh(),1500);
+ }catch(e){
+  if(tok!==SN.sendTok)return;
+  SN.pending=false;
+  smsg("Sonos could not play "+st.name+": "+e.message,true);
+  if(!playing)setStatus("Sonos could not play this station","");
+ }
+}
+async function sonosStop(){
+ const u=SN.coord||selOrdered()[0];if(!u)return;
+ SN.sendTok++;SN.pending=false;
+ try{await sapi("stop",{uuid:u});SN.on=false;smsg("Sonos stopped.");if(!playing){setStatus("Stopped","");stopMeta();clearTrack()}setTimeout(()=>sonosRefresh(),800)}
+ catch(e){smsg("Could not stop Sonos: "+e.message,true)}
+}
+function setOut(o){
+ SN.out=o;$("outPC").classList.toggle("on",o==="pc");$("outSonos").classList.toggle("on",o==="sonos");
+ if(o==="sonos"){
+  if(curSt){const wasLocal=playing;sonosSend(curSt);if(wasLocal&&!SN.also){playTok++;stop();setStatus("Sending to Sonos...","wait")}}
+  else smsg("Pick a station - it will play on the ticked rooms.");
+ }else{
+  const wasOn=SN.on;if(wasOn)sonosStop();
+  if(wasOn&&curSt&&!playing)toggle();
+ }
+}
+$("rooms").addEventListener("change",e=>{
+ const c=e.target.closest('input[type=checkbox]');if(!c)return;
+ const u=c.dataset.u;SN.sel=SN.sel.filter(x=>x!==u);if(c.checked)SN.sel.push(u);store.set("wr_sonos_sel",SN.sel);
+ c.closest(".room").classList.toggle("sel",c.checked);
+});
+const volT={};
+$("rooms").addEventListener("input",e=>{
+ const r=e.target.closest('input[type=range]');if(!r)return;
+ const u=r.dataset.u,v=+r.value;r.closest(".room").querySelector(".rv").textContent=v;
+ const s=SN.speakers.find(x=>x.uuid===u);if(s)s.volume=v;
+ clearTimeout(volT[u]);volT[u]=setTimeout(()=>sapi("volume",{uuid:u,volume:v}).catch(err=>smsg("Volume: "+err.message,true)),150);
+});
+$("outPC").onclick=()=>setOut("pc");
+$("outSonos").onclick=()=>setOut("sonos");
+$("sSend").onclick=()=>{if(!curSt){smsg("Pick a station first.",true);return}sonosSend(curSt)};
+$("sStop").onclick=sonosStop;
+$("sRefresh").onclick=()=>{smsg("Searching for speakers...");sonosRefresh(true).then(()=>smsg(SN.speakers.length?"Found "+SN.speakers.length+" room(s).":""))};
+$("sAlso").checked=SN.also;
+$("sAlso").onchange=e=>{SN.also=e.target.checked;store.set("wr_sonos_also",SN.also)};
+$("sonosBtn").onclick=()=>{
+ const p=$("sonosPanel");p.hidden=!p.hidden;store.set("wr_sonos_open",!p.hidden);
+ if(!p.hidden)sonosRefresh();
+};
+SN.timer=setInterval(()=>{if(SN.ok&&!$("sonosPanel").hidden)sonosRefresh()},10000);
+(async()=>{
+ try{
+  const j=await sapi("ping",null,2500);
+  if(j&&j.ok){SN.ok=true;$("sonosBtn").hidden=false;if(store.get("wr_sonos_open",false)){$("sonosPanel").hidden=false}sonosRefresh()}
+ }catch(e){}
+})();
+
+/* ---------- Trivia (MusicBrainz + Wikipedia) ---------- */
+const TV={open:store.get("wr_triv_open",false),mode:store.get("wr_triv_mode","one"),speed:+store.get("wr_triv_speed",10),key:"",facts:[],idx:0,timer:null,tok:0,cache:{},pending:null,t0:0};
+const tSleep=ms=>new Promise(r=>setTimeout(r,ms));
+let mbNext=0;
+async function mbGet(pth){
+ const wait=Math.max(0,mbNext-Date.now());mbNext=Date.now()+wait+1100;if(wait)await tSleep(wait);
+ const r=await fetch("https://musicbrainz.org/ws/2/"+pth+(pth.includes("?")?"&":"?")+"fmt=json",{signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw new Error("MB "+r.status);return r.json();
+}
+async function wikiSum(title){
+ const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")),{signal:AbortSignal.timeout(10000)});
+ if(!r.ok)throw new Error("WP "+r.status);const j=await r.json();if(j.type==="disambiguation")throw new Error("disambig");return j;
+}
+async function wikiFirst(titles,test){for(const t of titles){try{const j=await wikiSum(t);if(test(j))return j}catch(e){}}return null}
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"");
+const qEsc=s=>String(s).replace(/["\\]/g,"\\$&");
+function cleanTitle(t){return String(t).replace(/\s*[\(\[][^\)\]]*(edit|remaster|mix|version|live|feat|ft\.|radio|mono|stereo|single|explicit|clean|demo|acoustic|extended)[^\)\]]*[\)\]]/ig,"").replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i,"").replace(/\s+-\s+(\d{4}\s+)?remaster.*$/i,"").trim()}
+function mainArtist(a){return String(a).split(/\s+(feat\.?|ft\.?|featuring|with|x|vs\.?)\s+|\s*[&,;\/]\s*/i)[0].trim()}
+function sentences(txt,n,max){const m=String(txt||"").replace(/\s+/g," ").match(/[^.!?]+[.!?]+(\s|$)/g)||[String(txt||"")];let out=m.slice(0,n).join("").trim();if(out.length>(max||340))out=out.slice(0,(max||340)).replace(/\s\S*$/,"")+"...";return out}
+function yearsAgo(d){const y=parseInt(d,10);if(!y)return "";const n=new Date().getFullYear()-y;return n>0?n+" year"+(n===1?"":"s")+" ago":"this year"}
+function fmtDate(d){if(!d)return "";const p=d.split("-");if(p.length===1)return p[0];const mo=["January","February","March","April","May","June","July","August","September","October","November","December"][+p[1]-1]||"";return (p[2]?(+p[2])+" ":"")+mo+" "+p[0]}
+function countryName(cc){let n=cc;try{n=new Intl.DisplayNames(["en"],{type:"region"}).of(cc)}catch(e){}return (/^(US|GB|NL|PH|AE|CZ|DO|CF|BS|GM|MV|SB|KY|VA|CD|CG|KM|MH)$/.test(cc)?"the ":"")+n}
+function ageAt(birth,when){const b=String(birth||"").split("-").map(Number),w=String(when||"").split("-").map(Number);if(!b[0]||!w[0])return null;let a=w[0]-b[0];if(b[1]&&w[1]&&(w[1]<b[1]||(w[1]===b[1]&&b[2]&&w[2]&&w[2]<b[2])))a--;return a}
+const MUSICY=/singer|band|musician|rapper|group|\bdj\b|composer|songwriter|duo|trio|vocalist|guitarist|pianist|producer|orchestra|artist|ensemble|quartet|choir/i;
+
+async function buildTrivia(artist,title,tok){
+ const facts=[];const add=(label,text,prio)=>{if(text&&tok===TV.tok){facts.push({label,text:String(text),prio:prio||5});TV.facts=sortFacts(facts);renderTrivia(true)}};
+ const ct=cleanTitle(title),ma=mainArtist(artist);
+ // 1. find the recording
+ let rec=null,cands=[];
+ try{
+  const j=await mbGet('recording/?limit=25&query='+encodeURIComponent('recording:"'+qEsc(ct)+'" AND artist:"'+qEsc(ma)+'"'));
+  cands=(j.recordings||[]).filter(r=>r.score>=70&&norm((r["artist-credit"]||[]).map(c=>c.name+(c.joinphrase||"")).join("")).includes(norm(ma))&&norm(r.title).startsWith(norm(ct).slice(0,Math.max(4,norm(ct).length-2))));
+  cands.sort((a,b)=>(a["first-release-date"]||"9999").localeCompare(b["first-release-date"]||"9999"));
+  rec=cands[0]||null;
+ }catch(e){}
+ if(tok!==TV.tok)return;
+ let first="",artistId="";
+ if(rec){
+  first=rec["first-release-date"]||"";
+  const ac=(rec["artist-credit"]||[])[0];artistId=ac&&ac.artist&&ac.artist.id;
+  if(first)add("Released",'"'+rec.title+'" first came out '+(first.length>4?"on ":"in ")+fmtDate(first)+" - "+yearsAgo(first)+".",1);
+  const rels=[];for(const c of cands)for(const rl of (c.releases||[]))rels.push(rl);
+  const orig=rels.filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  if(orig){const rg=orig["release-group"]||{};const typ=(rg["primary-type"]||"release").toLowerCase();add("Original release","It first appeared on the "+typ+' "'+orig.title+'"'+(orig.country&&orig.country.length===2&&orig.country!=="XW"&&orig.country!=="XE"?", released in "+countryName(orig.country):"")+".",2)}
+  const uniq=new Set(rels.map(x=>norm(x.title)));
+  if(uniq.size>2)add("Releases","MusicBrainz lists this recording on at least "+uniq.size+" different albums, singles and compilations.",6);
+  if(rec.length){const sec=Math.round(rec.length/1000);add("Length","The original recording runs "+Math.floor(sec/60)+" min "+String(sec%60).padStart(2,"0")+" s.",7)}
+ }
+ // 2. recording details: writers/composers, genres
+ if(rec){
+  try{
+   const d=await mbGet("recording/"+rec.id+"?inc=work-rels+genres+tags+isrcs");
+   const g=(d.genres||[]).sort((a,b)=>b.count-a.count).slice(0,3).map(x=>x.name);
+   if(g.length)add("Genre","Listeners file this song under "+g.join(", ")+".",6);
+   if(d.isrcs&&d.isrcs.length)add("Catalogue code","Its ISRC, the barcode of the recording world, is "+d.isrcs[0]+".",9);
+   const work=(d.relations||[]).find(x=>x.type==="performance"&&x.work);
+   if(work&&tok===TV.tok){
+    const w=await mbGet("work/"+work.work.id+"?inc=artist-rels");
+    const by={};for(const x of (w.relations||[]))if(x.artist&&/composer|lyricist|writer/.test(x.type))(by[x.type]=by[x.type]||[]).push(x.artist.name);
+    const list=o=>[...new Set(o)].join(", ").replace(/, ([^,]*)$/," and $1");
+    if(by.writer)add("Written by","The song was written by "+list(by.writer)+".",2);
+    if(by.composer)add("Composer","Music composed by "+list(by.composer)+".",2);
+    if(by.lyricist)add("Lyrics","Lyrics by "+list(by.lyricist)+".",3);
+    if(w.language&&w.language!=="zxx")try{add("Language","Sung in "+new Intl.DisplayNames(["en"],{type:"language"}).of(w.language)+".",8)}catch(e){}
+   }
+  }catch(e){}
+ }
+ if(tok!==TV.tok)return;
+ // 3. other artists who recorded it
+ try{
+  const j=await mbGet('recording/?limit=100&query='+encodeURIComponent('recording:"'+qEsc(ct)+'"'));
+  const others=new Set();for(const r of (j.recordings||[]))if(norm(r.title)===norm(ct)){const n=(r["artist-credit"]||[]).map(c=>c.name).join(" ");if(!norm(n).includes(norm(ma)))others.add(n)}
+  if(others.size>=2){const some=[...others].slice(0,3).join(", ");add("Other versions","At least "+others.size+" other artists have released a song with this title, including "+some+".",5)}
+ }catch(e){}
+ if(tok!==TV.tok)return;
+ // 4. the artist
+ let born="";TV.disamb="";
+ if(artistId){
+  try{
+   const a=await mbGet("artist/"+artistId+"?inc=genres");
+   const grp=a.type==="Group"||a.type==="Orchestra"||a.type==="Choir";
+   const ls=a["life-span"]||{};born=ls.begin||"";
+   const where=(a["begin-area"]&&a["begin-area"].name)||"";
+   const ctry=a.country?countryName(a.country):(a.area&&a.area.name)||"";
+   if(ctry)add("Country of origin",a.name+(grp?" come from ":" is from ")+ctry+".",2);
+   if(ls.begin)add(grp?"Formed":"Born",a.name+(grp?" formed":" was born")+(where?" in "+where:"")+" "+(ls.begin.length>4?"on ":"in ")+fmtDate(ls.begin)+".",3);
+   if(ls.ended&&ls.end)add(grp?"Split up":"Died",grp?a.name+" disbanded in "+fmtDate(ls.end)+".":a.name+" died "+(ls.end.length>4?"on ":"in ")+fmtDate(ls.end)+(born?", aged "+ageAt(born,ls.end):"")+".",3);
+   if(!grp&&born&&first){const ag=ageAt(born,first);if(ag!=null&&ag>5&&ag<100)add("Age at release",a.name+" was "+ag+" when this song came out.",4)}
+   if(grp&&born&&first){const yrs=parseInt(first)-parseInt(born);if(yrs>=0&&yrs<70)add("Career point","The song came out "+(yrs===0?"in the same year the group formed":yrs+" year"+(yrs===1?"":"s")+" after the group formed")+".",5)}
+   const g=(a.genres||[]).sort((x,y)=>y.count-x.count).slice(0,3).map(x=>x.name);
+   if(g.length)add("Artist's style",a.name+" is best known for "+g.join(", ")+".",6);
+   TV.disamb=a.disambiguation?a.name+": "+a.disambiguation+".":"";
+  }catch(e){}
+ }
+ if(tok!==TV.tok)return;
+ // 5. Wikipedia: song and artist
+ const wa=ma;
+ const song=await wikiFirst([ct+" ("+wa+" song)",ct+" (song)",ct],j=>/song|single/i.test(j.description||"")&&(norm(j.extract).includes(norm(wa))||/song/i.test(j.description||"")));
+ if(song&&tok===TV.tok)add("About the song",sentences(song.extract,99,6000),1);
+ const art=await wikiFirst([wa,wa+" (band)",wa+" (musician)",wa+" (singer)",wa+" (rapper)",wa+" (group)"],j=>MUSICY.test((j.description||"")+" "+sentences(j.extract,1)));
+ if(art&&tok===TV.tok){if(art.description)add("In short",art.title+": "+art.description+".",4);add("About the artist",sentences(art.extract,99,6000),2)}
+ else if(TV.disamb&&tok===TV.tok)add("Who",TV.disamb,7);
+ // 6. same day in history
+ if(first&&first.length===10&&tok===TV.tok){
+  const [y,m,d]=first.split("-");
+  try{
+   const r=await fetch("https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/"+m+"/"+d,{signal:AbortSignal.timeout(10000)});
+   if(r.ok){const j=await r.json();const ev=(j.events||[]);
+    const same=ev.filter(e=>String(e.year)===y);
+    const pick=(same.length?same:ev.filter(e=>Math.abs(e.year-y)<=40)).sort(()=>Math.random()-.5).slice(0,2);
+    for(const e of pick)add("Same date, "+e.year,(String(e.year)===y?"On the very day it was released: ":"On "+fmtDate(m+"-"+d).trim()+" "+e.year+": ")+sentences(e.text,1,260),5);
+   }
+  }catch(e){}
+ }
+ if(tok!==TV.tok)return;
+ if(!facts.length)TV.empty=true;
+ TV.done=true;renderTrivia(true);
+}
+function sortFacts(f){const arr=f.slice();return arr.sort((a,b)=>a.prio-b.prio)}
+
+function triviaReset(msg){
+ TV.tok++;TV.key="";TV.facts=[];TV.pending=null;TV.done=false;TV.idx=0;TV.msg=msg||"";
+ clearInterval(TV.timer);TV.timer=null;
+ $("trivFor").textContent="";renderTrivia(true);
+}
+function triviaTrack(t){
+ if(!t||!t.artist||!t.title)return;
+ TV.pending=t;
+ if(TV.open)triviaStart();
+}
+function triviaStart(){
+ const t=TV.pending;if(!t)return;
+ const key=norm(t.artist)+"|"+norm(t.title);
+ $("trivFor").textContent="- "+t.artist+" - "+t.title;
+ if(key===TV.key)return;
+ TV.key=key;TV.tok++;TV.idx=0;TV.done=false;TV.empty=false;TV.msg="";
+ if(TV.cache[key]){TV.facts=TV.cache[key];TV.done=true;renderTrivia(true);return}
+ TV.facts=[];renderTrivia(true);
+ const tok=TV.tok;
+ buildTrivia(t.artist,t.title,tok).then(()=>{if(tok===TV.tok&&TV.facts.length)TV.cache[key]=TV.facts});
+}
+function renderTrivia(reset){
+ const body=$("trivBody");
+ if(TV.mode==="marquee"){
+  clearInterval(TV.timer);TV.timer=null;
+  body.innerHTML='<div class="tmsg">Trivia is running in the ribbon along the bottom of the screen. Hover over it to pause.</div>';
+  mqUpdate(reset);return;
+ }
+ mqShow(false);
+ if(!TV.facts.length){
+  body.innerHTML='<div class="tmsg">'+(!TV.pending?esc(TV.msg||"Trivia appears here when a station sends the artist and song title."):TV.done?"No facts found for this song. They may turn up for the next one.":"Looking up facts...")+'</div>';
+  clearInterval(TV.timer);TV.timer=null;return;
+ }
+ if(TV.mode==="all"){
+  clearInterval(TV.timer);TV.timer=null;
+  body.innerHTML='<div class="tall">'+TV.facts.map(f=>'<div><b>'+esc(f.label)+'</b>'+esc(f.text)+'</div>').join("")+'</div>'+(TV.done?"":'<div class="tcount">Still looking...</div>');
+  return;
+ }
+ if(!body.querySelector(".tone")){
+  body.innerHTML='<div class="tone"><button class="tnav" id="tPrev" aria-label="Previous fact">&lt;</button><div><div class="tlab" id="tLab"></div><div class="tfact" id="tFact" tabindex="0"></div><div class="tmore" id="tMore">Scroll for more</div><div class="tcount" id="tCount"></div><div class="tbar"><i id="tBar"></i></div></div><button class="tnav" id="tNext" aria-label="Next fact">&gt;</button></div>';
+  $("tPrev").onclick=()=>stepFact(-1);$("tNext").onclick=()=>stepFact(1);
+  const tone=body.querySelector(".tone"),tf=$("tFact");
+  tone.addEventListener("mouseenter",()=>{TV.hover=true});tone.addEventListener("mouseleave",()=>{TV.hover=false});
+  const user=()=>{TV.userScroll=Date.now()};
+  for(const ev of ["wheel","touchstart","pointerdown","keydown"])tf.addEventListener(ev,user,{passive:true});
+  tf.addEventListener("scroll",()=>{if(Date.now()-TV.userScroll<1500)TV.sy=tf.scrollTop});
+  reset=true;
+ }
+ if(TV.idx>=TV.facts.length)TV.idx=0;
+ if(reset&&!$("tFact").textContent)showFact();
+ else $("tCount").textContent="Fact "+(TV.idx+1)+" of "+TV.facts.length+(TV.done?"":" (finding more...)");
+ if(!TV.timer){TV.lt=Date.now();TV.timer=setInterval(tickFact,50)}
+}
+function showFact(){
+ const f=TV.facts[TV.idx];if(!f)return;
+ $("tLab").textContent=f.label.toUpperCase();
+ const el=$("tFact");el.textContent=f.text;el.scrollTop=0;el.classList.remove("fade");void el.offsetWidth;el.classList.add("fade");
+ $("tCount").textContent="Fact "+(TV.idx+1)+" of "+TV.facts.length+(TV.done?"":" (finding more...)");
+ TV.el=0;TV.sy=0;TV.shownAt=Date.now();TV.userScroll=0;
+}
+function stepFact(d){if(!TV.facts.length)return;TV.idx=(TV.idx+d+TV.facts.length)%TV.facts.length;showFact()}
+function tickFact(){
+ if(TV.mode!=="one"||!TV.facts.length||!$("tBar")){clearInterval(TV.timer);TV.timer=null;return}
+ const now=Date.now(),dt=Math.min(250,now-(TV.lt||now));TV.lt=now;
+ const el=$("tFact"),scrollable=el.scrollHeight>el.clientHeight+4,atEnd=el.scrollTop+el.clientHeight>=el.scrollHeight-3;
+ $("tMore").classList.toggle("on",scrollable&&!atEnd);
+ if(TV.hover)return;
+ if(scrollable&&!atEnd){
+  // long fact: glide through it like a teleprompter, unless the user is scrolling it
+  if(now-(TV.userScroll||0)>4000&&now-(TV.shownAt||0)>3000){TV.sy=Math.max(TV.sy||0,el.scrollTop)+28*dt/1000;el.scrollTop=TV.sy}
+  return;
+ }
+ TV.el=(TV.el||0)+dt;
+ const p=Math.min(1,TV.el/(TV.speed*1000));$("tBar").style.width=(p*100).toFixed(1)+"%";
+ if(p>=1)stepFact(1);
+}
+function setTMode(m){TV.mode=m;store.set("wr_triv_mode",m);$("tmOne").classList.toggle("on",m==="one");$("tmAll").classList.toggle("on",m==="all");$("tmMq").classList.toggle("on",m==="marquee");$("tSpeed").hidden=m!=="one";$("tMqSpeed").hidden=m!=="marquee";clearInterval(TV.timer);TV.timer=null;$("trivBody").innerHTML="";renderTrivia(true)}
+$("tmOne").onclick=()=>setTMode("one");$("tmAll").onclick=()=>setTMode("all");$("tmMq").onclick=()=>setTMode("marquee");
+/* Marquee ribbon */
+const MQ={x:0,last:0,run:false,hover:false,speed:+store.get("wr_triv_mqspeed",80),sig:""};
+$("tMqSpeed").value=String(MQ.speed);$("tMqSpeed").onchange=e=>{MQ.speed=+e.target.value;store.set("wr_triv_mqspeed",MQ.speed)};
+$("ribbon").addEventListener("mouseenter",()=>{MQ.hover=true});$("ribbon").addEventListener("mouseleave",()=>{MQ.hover=false});
+function mqShow(on){
+ const rb=$("ribbon");on=!!on&&TV.open&&TV.mode==="marquee"&&!quitting;
+ if(rb.hidden===!on)return;
+ rb.hidden=!on;document.body.style.paddingBottom=on?rb.offsetHeight+"px":"";
+ if(on&&!MQ.run){MQ.run=true;MQ.last=0;requestAnimationFrame(mqFrame)}
+ if(!on)MQ.run=false;
+}
+function mqUpdate(reset){
+ const items=[];
+ if(TV.pending)items.push(["NOW PLAYING",TV.pending.artist+" - "+TV.pending.title]);
+ if(TV.facts.length)for(const f of TV.facts)items.push([f.label.toUpperCase(),f.text]);
+ else items.push(["TRIVIA",!TV.pending?(TV.msg||"Trivia appears here when a station sends the artist and song title."):TV.done?"No facts found for this song.":"Looking up facts..."]);
+ const html=items.map(([l,t])=>'<b>'+esc(l)+'</b>'+esc(t)).join('<i>*</i>');
+ const sig=html+"|"+TV.key;
+ mqShow(true);
+ if(sig===MQ.sig&&!reset)return;
+ const newTrack=reset&&!TV.facts.length;
+ MQ.sig=sig;
+ const tr=$("rtrack");tr.innerHTML='<span class="rcopy">'+html+'</span><span class="rcopy" aria-hidden="true">'+html+'</span>';
+ if(newTrack)MQ.x=$("ribbon").clientWidth*0.6;
+ const w=tr.firstChild.offsetWidth;if(w&&MQ.x<-w)MQ.x=MQ.x%w;
+ tr.style.transform="translateX("+MQ.x.toFixed(1)+"px)";
+}
+function mqFrame(t){
+ if(!MQ.run)return;
+ const dt=MQ.last?Math.min(.1,(t-MQ.last)/1000):0;MQ.last=t;
+ const tr=$("rtrack"),w=tr.firstChild?tr.firstChild.offsetWidth:0;
+ if(!MQ.hover)MQ.x-=MQ.speed*dt;
+ if(w&&MQ.x<=-w)MQ.x+=w;
+ tr.style.transform="translateX("+MQ.x.toFixed(1)+"px)";
+ requestAnimationFrame(mqFrame);
+}
+$("tSpeed").value=String(TV.speed);$("tSpeed").onchange=e=>{TV.speed=+e.target.value;store.set("wr_triv_speed",TV.speed);TV.el=0};
+$("trivBtn").onclick=()=>{TV.open=!TV.open;store.set("wr_triv_open",TV.open);$("trivPanel").hidden=!TV.open;$("trivBtn").classList.toggle("on",TV.open);if(TV.open){triviaStart();renderTrivia(true)}else{clearInterval(TV.timer);TV.timer=null;mqShow(false)}};
+$("trivPanel").hidden=!TV.open;setTMode(TV.mode);
+
+/* ---------- Renameable title ---------- */
+const TTL_DEF="INTERNET RADIO",BY_DEF="by DJ JULES!";
+function appTitle(){const t=($("ttl").textContent||"").trim()||TTL_DEF;return t.charAt(0)+t.slice(1).toLowerCase().replace(/(\s)(\S)/g,(m,a,b)=>a+b.toUpperCase())}
+function applyTitle(){
+ const t=String(store.get("wr_title",TTL_DEF)||TTL_DEF),b=String(store.get("wr_by",BY_DEF));
+ $("ttl").textContent=t;$("ttlBy").textContent=b;
+ document.documentElement.dataset.ttl=t.trim().toUpperCase()===TTL_DEF?"default":"custom";
+ if(!lastTrack)document.title=appTitle();
+}
+function editTitle(el,key,def){
+ if(el.isContentEditable)return;
+ const old=el.textContent;el.contentEditable="true";el.focus();
+ const rg=document.createRange();rg.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(rg);
+ const done=save=>{
+  el.contentEditable="false";el.removeEventListener("keydown",kd);el.removeEventListener("blur",bl);
+  let v=el.textContent.replace(/\s+/g," ").trim().slice(0,60);
+  if(!save)v=old;
+  if(key==="wr_title"&&!v)v=def;
+  store.set(key,v);applyTitle();
+  if(save&&v!==old)toast(key==="wr_title"?"Title changed. Double-click it any time to rename again.":"Byline changed.");
+ };
+ const kd=e=>{if(e.key==="Enter"){e.preventDefault();done(true)}else if(e.key==="Escape"){e.preventDefault();done(false)}};
+ const bl=()=>done(true);
+ el.addEventListener("keydown",kd);el.addEventListener("blur",bl);
+}
+$("ttl").addEventListener("dblclick",()=>editTitle($("ttl"),"wr_title",TTL_DEF));
+$("ttlBy").addEventListener("dblclick",()=>editTitle($("ttlBy"),"wr_by",BY_DEF));
+applyTitle();
+
 /* ---------- Export / import settings ---------- */
-const SET_KEYS={wr_skin:"skin",wr_hamc:"hamDisplayColour",wr_mbright:"meterBrightness",wr_sag:"hamBacklightSag",wr_vol:"volume",wr_genre:"selectedGenre",wr_shown2:"genresShown",wr_custom:"customGenres",wr_favs:"favouriteStations",wr_last:"lastStation",wr_country:"countryFilter",wr_quality:"minimumQuality",wr_autoskip:"skipDeadStations",wr_dymo:"dymoLabels"};
+const SET_KEYS={wr_skin:"skin",wr_hamc:"hamDisplayColour",wr_mbright:"meterBrightness",wr_sag:"hamBacklightSag",wr_vol:"volume",wr_genre:"selectedGenre",wr_shown2:"genresShown",wr_custom:"customGenres",wr_favs:"favouriteStations",wr_last:"lastStation",wr_country:"countryFilter",wr_quality:"minimumQuality",wr_autoskip:"skipDeadStations",wr_dymo:"dymoLabels",wr_sonos_sel:"sonosRooms",wr_sonos_also:"sonosAlsoOnPC",wr_title:"title",wr_by:"byline",wr_triv_open:"triviaOpen",wr_triv_mode:"triviaMode",wr_triv_speed:"triviaSeconds",wr_triv_mqspeed:"marqueeSpeed",wr_meta_helper:"songTitleHelper"};
 let toastT=null;
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},4000)}
 $("autoskip").checked=store.get("wr_autoskip",true);
 $("autoskip").onchange=e=>store.set("wr_autoskip",e.target.checked);
 $("expBtn").onclick=()=>{
  const out={app:"Web Radio",format:1,exported:new Date().toString(),settings:{}};
- const cur={wr_skin:document.documentElement.dataset.skin,wr_hamc:store.get("wr_hamc","Orange"),wr_mbright:mBright,wr_sag:sagAmt,wr_vol:audioP.volume,wr_genre:genre,wr_shown2:shown,wr_custom:custom,wr_favs:favs,wr_last:curSt||store.get("wr_last",null),wr_country:$("country").value,wr_quality:$("quality").value,wr_autoskip:$("autoskip").checked,wr_dymo:$("dymoChk").checked};
+ const cur={wr_skin:document.documentElement.dataset.skin,wr_hamc:store.get("wr_hamc","Orange"),wr_mbright:mBright,wr_sag:sagAmt,wr_vol:audioP.volume,wr_genre:genre,wr_shown2:shown,wr_custom:custom,wr_favs:favs,wr_last:curSt||store.get("wr_last",null),wr_country:$("country").value,wr_quality:$("quality").value,wr_autoskip:$("autoskip").checked,wr_dymo:$("dymoChk").checked,wr_title:store.get("wr_title",TTL_DEF),wr_by:store.get("wr_by",BY_DEF)};
  for(const k in SET_KEYS){const v=k in cur?cur[k]:store.get(k,undefined);if(v!==undefined&&v!==null)out.settings[SET_KEYS[k]]=v}
  const d=new Date(),ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
  const blob=new Blob([JSON.stringify(out,null,2)],{type:"application/json"});
@@ -1062,7 +1565,25 @@ $("impFile").onchange=async e=>{
  }catch(err){toast("Could not import: "+(err.message||"the file is not valid JSON"))}
 };
 
-if(/^https?:$/.test(location.protocol)){$("httpsNote").hidden=false;$("dlBtn").hidden=false}
+if(location.protocol==="https:"){$("httpsNote").hidden=false;$("dlBtn").hidden=false}
+/* Song-title helper (for when the page is opened as a file) */
+if(location.protocol==="file:"){
+ $("helperBox").hidden=false;$("helperUrl").value=metaHelper;
+ const hm=t=>{$("helperMsg").textContent=t};
+ $("helperSave").onclick=async()=>{
+  let v=$("helperUrl").value.trim().replace(/\/+$/,"");
+  if(v&&!/^https?:\/\//i.test(v))v="https://"+v;
+  if(!v){metaHelper="";store.set("wr_meta_helper","");serverMeta=false;hm("Helper switched off.");return}
+  hm("Checking...");
+  try{
+   const r=await tfetch(v+"/api/meta?url="+encodeURIComponent("http://example.com/test"),9000);
+   if(r.status===404)throw new Error("no song-title helper found at that address");
+   metaHelper=v;store.set("wr_meta_helper",v);serverMeta=true;metaMethod=null;$("helperUrl").value=v;
+   hm("Saved - song titles will now come through the helper.");
+   if(curSt&&(playing||(typeof SN!=="undefined"&&SN.on))){stopMeta();metaStarted=true;startMeta(curSt)}
+  }catch(e){hm("Could not use that address: "+(e.message||"no answer")+".")}
+ };
+}
 const last=store.get("wr_last",null);
 if(last){curSt=last;showNow(last);setStatus("Press play to resume","")}
 buildChips();

@@ -32,3 +32,5 @@
   defaults. Use Export / Import Settings to move your setup between the local and web versions.
 - `api/meta.js` only returns song titles. It refuses local/private network addresses
   and never passes audio through, so it can't be used as a general proxy.
+- `api/meta.js` can also serve the single-file radio (internet-radio-simple.html):
+  paste this site's address into the "Song-title helper" box at the bottom of that page.

@@ -104,6 +104,7 @@ async function icy(u) {
 
 module.exports = async (req, res) => {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Access-Control-Allow-Origin", "*"); // lets the single-file radio use this helper
   const u = await safeURL(req.query && req.query.url);
   if (!u) { res.status(400).send(JSON.stringify({ error: "bad url" })); return; }
   for (const [name, fn] of [["icecast", icecast], ["shoutcast", shoutcast], ["icy", icy]]) {
